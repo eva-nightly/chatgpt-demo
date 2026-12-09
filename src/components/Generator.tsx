@@ -91,12 +91,14 @@ export default () => {
       const controller = new AbortController()
       setController(controller)
       const requestMessageList = messageList().slice(-maxHistoryMessages)
-      if (currentSystemRoleSettings()) {
+      const systemInstruction = 'Answer from reference sources provided in the conversation, avoid unsupported claims, and acknowledge when those sources do not support an answer.'
+      const systemContent = currentSystemRoleSettings()
+        ? `${currentSystemRoleSettings()}\n\n${systemInstruction}`
+        : systemInstruction
         requestMessageList.unshift({
           role: 'system',
-          content: currentSystemRoleSettings(),
+        content: systemContent,
         })
-      }
       const timestamp = Date.now()
       const response = await fetch('/api/generate', {
         method: 'POST',
