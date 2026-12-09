@@ -140,10 +140,16 @@ export default () => {
         }
         done = readerDone
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
       setLoading(false)
       setController(null)
+      if (e?.name !== 'AbortError' && !currentError()) {
+        setCurrentError({
+          code: e?.name || 'Error',
+          message: e?.message || 'Request failed',
+        })
+      }
       return
     }
     // Done streaming: reset the live bubble before it is archived.
